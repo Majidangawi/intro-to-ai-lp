@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مدخل إلى الذكاء الاصطناعي الإبداعي | MA Learn</title>
+  <meta name="description" content="دورة تدريبية مسجلة للمصورين والمبدعين البصريين. تعلم كيف تبني منظومتك الإبداعية مع الذكاء الاصطناعي من الصفر.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @font-face {
+      font-family: 'Gumela';
+      src: url('brand_assets/gumela-arabic-bold.otf') format('opentype');
+      font-weight: 700;
+    }
+    @font-face {
+      font-family: 'Gumela';
+      src: url('brand_assets/gumela-arabic-regular.otf') format('opentype');
+      font-weight: 400;
+    }
+    @font-face {
+      font-family: 'Gumela';
+      src: url('brand_assets/gumela-arabic-light.otf') format('opentype');
+      font-weight: 300;
+    }
+
+    :root {
+      --bg:        #080808;
+      --bg-deep:   #07070F;
+      --card-bg:   #0E0E0E;
+      --elevated:  #141414;
+      --gold:      #C9A84C;
+      --gold-lum:  #E8D08A;
+      --gold-deep: #8A6420;
+      --ivory:     #F5F0E8;
+      --silver:    #BBBBBB;
+      --grey:      #888888;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Gumela', 'Cairo', sans-serif;
+      background: var(--bg);
+      color: var(--ivory);
+      overflow-x: hidden;
+      direction: rtl;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(36px);
+      transition: opacity 0.75s cubic-bezier(0.22,1,0.36,1), transform 0.75s cubic-bezier(0.22,1,0.36,1);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    .card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(201,168,76,0.18);
+      border-radius: 14px;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      transition: border-color 0.3s, box-shadow 0.3s, transform 0.35s cubic-bezier(0.22,1,0.36,1);
+    }
+    .card:hover {
+      border-color: rgba(201,168,76,0.42);
+      box-shadow: 0 12px 48px rgba(201,168,76,0.07);
+      transform: translateY(-2px);
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #000;
+      font-family: 'Gumela', 'Cairo', sans-serif;
+      font-weight: 700;
+      padding: 16px 48px;
+      display: inline-block;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      text-decoration: none;
+      letter-spacing: 0.02em;
+      transition: background 0.25s, transform 0.3s cubic-bezier(0.22,1,0.36,1), box-shadow 0.25s;
+    }
+    .btn-gold:hover {
+      background: var(--gold-lum);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 40px rgba(201,168,76,0.28);
+    }
+    .btn-gold:active { transform: translateY(0); }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(to left, transparent, rgba(201,168,76,0.25), transparent);
+    }
+
+    .label {
+      font-size: 0.7rem;
+      font-weight: 400;
+      letter-spacing: 0.05em;
+      color: var(--gold);
+      text-transform: uppercase;
+      display: block;
+    }
+
+    .acc-content { max-height: 0; overflow: hidden; transition: max-height 0.5s cubic-bezier(0.22,1,0.36,1); }
+    .acc-content.open { max-height: 2000px; }
+    .acc-btn { cursor: pointer; transition: color 0.25s; }
+    .acc-btn:hover { color: var(--gold); }
+    .acc-icon { transition: transform 0.4s cubic-bezier(0.22,1,0.36,1); display: inline-block; }
+    .acc-icon.open { transform: rotate(45deg); }
+
+    #nav { transition: background 0.4s, backdrop-filter 0.4s, border-color 0.4s; }
+    #nav.scrolled {
+      background: rgba(8,8,8,0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(201,168,76,0.12);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(110px);
+      pointer-events: none;
+      animation: orb-pulse 7s ease-in-out infinite;
+    }
+    @keyframes orb-pulse {
+      0%,100% { opacity: 0.22; transform: scale(1); }
+      50%      { opacity: 0.38; transform: scale(1.08); }
+    }
+
+    .ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(201,168,76,0.1);
+      pointer-events: none;
+      top: 50%;
+      left: 50%;
+    }
+    .ring-1 { animation: spin 20s linear infinite; }
+    .ring-2 { animation: spin 36s linear infinite reverse; }
+    @keyframes spin {
+      from { transform: translate(-50%,-50%) rotate(0deg); }
+      to   { transform: translate(-50%,-50%) rotate(360deg); }
+    }
+
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: float-up linear infinite;
+    }
+    @keyframes float-up {
+      0%   { opacity: 0;   transform: translateY(0) scale(0.6); }
+      10%  { opacity: 0.9; }
+      85%  { opacity: 0.5; }
+      100% { opacity: 0;   transform: translateY(-75vh) scale(1.1); }
+    }
+
+    .img-wrap { position: relative; overflow: hidden; border-radius: 12px; }
+    .img-wrap img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      filter: brightness(0.92) contrast(1.08);
+      transition: transform 0.9s cubic-bezier(0.22,1,0.36,1);
+    }
+    .img-wrap:hover img { transform: scale(1.05); }
+    .img-wrap .img-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.65) 0%, transparent 55%);
+      pointer-events: none;
+    }
+
+    .pain-card { border-right: 2px solid rgba(180,30,30,0.55); padding-right: 20px; }
+
+    .stat-n {
+      font-size: clamp(2.4rem,5vw,3.8rem);
+      font-weight: 700;
+      color: var(--gold);
+      line-height: 1;
+    }
+
+    .result-row {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .result-row:last-child { border-bottom: none; }
+
+    .faq-row { border-bottom: 1px solid rgba(201,168,76,0.1); }
+
+    .wrap    { max-width: 1200px; margin-left: auto; margin-right: auto; }
+    .wrap-sm { max-width: 760px;  margin-left: auto; margin-right: auto; }
+
+    /* Early bird badge */
+    .early-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(201,168,76,0.12);
+      border: 1px solid rgba(201,168,76,0.35);
+      border-radius: 24px;
+      padding: 6px 16px;
+      font-size: 0.8rem;
+      color: var(--gold);
+      font-weight: 400;
+    }
+
+    /* Counter */
+    .counter-bar {
+      background: rgba(201,168,76,0.08);
+      border: 1px solid rgba(201,168,76,0.2);
+      border-radius: 12px;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .counter-fill {
+      height: 4px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 2px;
+      overflow: hidden;
+      flex: 1;
+    }
+    .counter-fill-inner {
+      height: 100%;
+      background: var(--gold);
+      border-radius: 2px;
+      width: 20%; /* 10/50 spots taken — update manually */
+      transition: width 0.6s ease;
+    }
+
+    @keyframes hero-img-enter {
+      from { opacity: 0; transform: translateY(24px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0)   scale(1); }
+    }
+    @keyframes orbital-dot {
+      0%   { transform: rotate(0deg)   translateX(290px) rotate(0deg); }
+      100% { transform: rotate(360deg) translateX(290px) rotate(-360deg); }
+    }
+
+    @media (max-width: 768px) {
+      .btn-gold { padding: 14px 32px; font-size: 0.95rem; }
+      .mobile-stack { flex-direction: column !important; }
+    }
+
+    #lightbox {
+      display: none; position: fixed; inset: 0; z-index: 10000;
+      background: rgba(0,0,0,0.93);
+      align-items: center; justify-content: center;
+      cursor: pointer; padding: 16px;
+    }
+    #lightbox.active { display: flex; }
+    #lightbox img {
+      max-width: 100%; max-height: 90vh; object-fit: contain;
+      border-radius: 10px; pointer-events: none;
+      box-shadow: 0 0 60px rgba(0,0,0,0.8);
+    }
+    #lightbox-close {
+      position: absolute; top: 16px; left: 20px;
+      color: rgba(245,240,232,0.7); font-size: 2.5rem;
+      cursor: pointer; line-height: 1; font-weight: 300; z-index: 10001;
+      transition: color 0.2s;
+    }
+    #lightbox-close:hover { color: var(--ivory); }
+    .lb-trigger { cursor: zoom-in; }
+  </style>
+</head>
+
+<body>
+
+  <!-- ═══ NAV ═══ -->
+  <nav id="nav" class="fixed top-0 inset-x-0 z-50 py-4 px-6 md:px-12">
+    <div class="wrap flex items-center justify-between">
+      <div class="flex items-center gap-6 md:gap-8">
+        <a href="https://www.malearnsa.com" style="color:var(--grey); font-size:0.875rem; font-weight:300;"
+           class="hover:text-[var(--ivory)] transition-colors">الرئيسية</a>
+        <a href="#enroll" class="btn-gold text-sm py-2 px-5">سجّل الآن</a>
+      </div>
+      <a href="https://www.malearnsa.com" class="flex-shrink-0">
+        <img src="brand_assets/logo-malearn-white.png" alt="MA Learn" class="h-8 w-auto"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+        <span style="display:none; color:var(--ivory); font-weight:700; font-size:1.1rem;">MA Learn</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- ═══ HERO ═══ -->
+  <section class="relative min-h-screen flex flex-col lg:flex-row items-center overflow-hidden" style="padding-top: 80px;">
+
+    <div class="absolute inset-0">
+      <div class="absolute inset-0" style="background: linear-gradient(135deg, rgba(8,8,8,0.97) 0%, rgba(15,10,5,0.95) 100%);"></div>
+      <!-- AI grid overlay -->
+      <div class="absolute inset-0" style="background-image: linear-gradient(rgba(201,168,76,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(201,168,76,0.03) 1px, transparent 1px); background-size: 60px 60px; pointer-events:none;"></div>
+    </div>
+
+    <div class="orb w-[480px] h-[480px]"
+         style="background: radial-gradient(circle, rgba(201,168,76,0.22) 0%, transparent 70%); top: -80px; right: 15%;"></div>
+
+    <div id="particles" class="absolute inset-0 overflow-hidden pointer-events-none"></div>
+
+    <!-- Content -->
+    <div class="relative z-10 wrap px-6 md:px-12 py-12 md:py-28 w-full">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+
+        <!-- Text -->
+        <div>
+          <div class="reveal mb-6" style="transition-delay:0.04s;">
+            <span class="early-badge">⚡ Early Bird — أول 50 طالب · 499 ريال</span>
+          </div>
+
+          <span class="label reveal mb-4" style="display:block; transition-delay:0.06s;">دورة تدريبية مسجلة · الذكاء الاصطناعي الإبداعي</span>
+
+          <h1 class="reveal font-bold leading-[1.1] mb-5"
+              style="font-size: clamp(2.8rem, 7vw, 5.2rem); letter-spacing: -0.02em; transition-delay:0.08s;">
+            مدخل إلى<br>
+            <span style="color:var(--gold);">الذكاء الاصطناعي</span><br>
+            الإبداعي
+          </h1>
+
+          <p class="reveal font-light mb-4"
+             style="font-size:1.1rem; color:var(--silver); line-height:1.8; transition-delay:0.16s;">
+            للمصورين والمبدعين البصريين اللي يبون يدخلون عالم الذكاء الاصطناعي بثقة — بدون تشويش وبدون تضييع وقت.
+          </p>
+
+          <ul class="reveal space-y-3 mb-10" style="transition-delay:0.24s;">
+            <li class="flex items-start gap-3" style="font-size:0.9rem; color:var(--silver); font-weight:300; line-height:1.8;">
+              <span style="color:var(--gold); margin-top:3px; flex-shrink:0;">✅</span>
+              <span>6 وحدات · 19 درس · ~4 ساعات من المحتوى الإبداعي العملي</span>
+            </li>
+            <li class="flex items-start gap-3" style="font-size:0.9rem; color:var(--silver); font-weight:300; line-height:1.8;">
+              <span style="color:var(--gold); margin-top:3px; flex-shrink:0;">✅</span>
+              <span>ابني منظومتك الإبداعية — LLM + صور + فيديو + تحرير</span>
+            </li>
+            <li class="flex items-start gap-3" style="font-size:0.9rem; color:var(--silver); font-weight:300; line-height:1.8;">
+              <span style="color:var(--gold); margin-top:3px; flex-shrink:0;">✅</span>
+              <span>3 مشاريع حقيقية من الصفر — أزياء، منتج، إطلاق براند</span>
+            </li>
+            <li class="flex items-start gap-3" style="font-size:0.9rem; color:var(--silver); font-weight:300; line-height:1.8;">
+              <span style="color:var(--gold); margin-top:3px; flex-shrink:0;">✅</span>
+              <span>وصول مدى الحياة — شاهد المحتوى متى وكيف ما تبي</span>
+            </li>
+          </ul>
+
+          <div class="reveal flex flex-wrap gap-4" style="transition-delay:0.32s;">
+            <a href="#enroll" class="btn-gold">ابدأ رحلتك مع الـ AI</a>
+          </div>
+
+          <p class="reveal mt-8" style="font-size:0.78rem; color:var(--grey); transition-delay:0.4s;">
+            تقديم: <span style="color:var(--gold);">ماجد عنقاوي</span>
+            — مصور تجاري ومخرج إبداعي · 16 عاماً من الخبرة
+          </p>
+        </div>
+
+        <!-- Visual -->
+        <div class="hidden lg:flex items-center justify-center relative"
+             style="animation: hero-img-enter 1.2s cubic-bezier(0.22,1,0.36,1) 0.4s both;">
+
+          <div class="ring ring-1" style="width:500px;height:500px;top:50%;left:50%;position:absolute;z-index:0;"></div>
+          <div class="ring ring-2" style="width:700px;height:700px;top:50%;left:50%;position:absolute;z-index:0;"></div>
+
+          <!-- Tool stack visual -->
+          <div style="position:relative; z-index:1; width:380px;">
+            <!-- Central AI node -->
+            <div style="width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(201,168,76,0.25) 0%,rgba(201,168,76,0.05) 70%);border:1px solid rgba(201,168,76,0.5);display:flex;align-items:center;justify-content:center;margin:0 auto 32px;box-shadow:0 0 60px rgba(201,168,76,0.15);">
+              <span style="font-size:2.8rem;">🤖</span>
+            </div>
+            <!-- Tool pills -->
+            <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
+              <span style="background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.3);border-radius:20px;padding:6px 14px;font-size:0.78rem;color:var(--gold);">Claude</span>
+              <span style="background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.3);border-radius:20px;padding:6px 14px;font-size:0.78rem;color:var(--gold);">Midjourney</span>
+              <span style="background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.3);border-radius:20px;padding:6px 14px;font-size:0.78rem;color:var(--gold);">Runway</span>
+              <span style="background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.3);border-radius:20px;padding:6px 14px;font-size:0.78rem;color:var(--gold);">Gemini</span>
+              <span style="background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.3);border-radius:20px;padding:6px 14px;font-size:0.78rem;color:var(--gold);">Higgsfield</span>
+              <span style="background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.3);border-radius:20px;padding:6px 14px;font-size:0.78rem;color:var(--gold);">Topaz</span>
+              <span style="background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.3);border-radius:20px;padding:6px 14px;font-size:0.78rem;color:var(--gold);">Magnific</span>
+              <span style="background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.3);border-radius:20px;padding:6px 14px;font-size:0.78rem;color:var(--gold);">Evoto</span>
+              <span style="background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.3);border-radius:20px;padding:6px 14px;font-size:0.78rem;color:var(--gold);">Firefly</span>
+              <span style="background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.3);border-radius:20px;padding:6px 14px;font-size:0.78rem;color:var(--gold);">Veo & Kling</span>
+            </div>
+          </div>
+
+          <div style="position:absolute;width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px 3px rgba(201,168,76,0.75);top:50%;left:50%;z-index:2;animation:orbital-dot 18s linear infinite;transform-origin:0 0;"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Badge -->
+    <div class="hidden lg:block absolute bottom-10 left-6 md:left-12 reveal" style="transition-delay:0.5s;">
+      <div class="card px-5 py-3 flex items-center gap-3">
+        <span style="color:var(--gold);">🎓</span>
+        <div>
+          <p style="font-size:0.75rem; color:var(--grey); font-weight:300;">مدخل إلى الذكاء الاصطناعي الإبداعي</p>
+          <p style="font-size:0.75rem; color:var(--silver); font-weight:300;">19 درس مسجل · وصول مدى الحياة</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ═══ PAIN POINTS ═══ -->
+  <section class="py-24 px-6 md:px-12">
+    <div class="wrap">
+      <div class="wrap-sm" style="max-width:740px;">
+        <span class="label reveal mb-5">هل هذا يصف وضعك؟</span>
+        <h2 class="reveal font-bold leading-[1.2] mb-14"
+            style="font-size:clamp(1.9rem,4vw,3.2rem); transition-delay:0.1s;">
+          تحس إن الـ AI أكبر منك<br>
+          <span style="color:var(--gold);">وما تعرف من وين تبدأ؟</span>
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-16" style="max-width:880px; margin-left:auto; margin-right:auto;">
+        <div class="card pain-card p-6 reveal" style="transition-delay:0.1s;">
+          <p style="font-size:0.9rem; color:var(--silver); font-weight:300; line-height:1.85;">
+            <span class="text-red-500 font-bold ml-2">🔴</span>
+            كل ما تفتح السوشيال ميديا تشوف أدوات جديدة وتحس إنك متأخر؟
+          </p>
+        </div>
+        <div class="card pain-card p-6 reveal" style="transition-delay:0.15s;">
+          <p style="font-size:0.9rem; color:var(--silver); font-weight:300; line-height:1.85;">
+            <span class="text-red-500 font-bold ml-2">🔴</span>
+            جربت أدوات كثيرة بس ما طلعت منها بشيء يفيد شغلك الإبداعي؟
+          </p>
+        </div>
+        <div class="card pain-card p-6 reveal" style="transition-delay:0.2s;">
+          <p style="font-size:0.9rem; color:var(--silver); font-weight:300; line-height:1.85;">
+            <span class="text-red-500 font-bold ml-2">🔴</span>
+            تخاف إن الذكاء الاصطناعي يحل محلك كمصور أو مبدع؟
+          </p>
+        </div>
+        <div class="card pain-card p-6 reveal" style="transition-delay:0.25s;">
+          <p style="font-size:0.9rem; color:var(--silver); font-weight:300; line-height:1.85;">
+            <span class="text-red-500 font-bold ml-2">🔴</span>
+            ما عندك وقت تتعلم — تبي تطبق مباشرة على شغلك الفعلي؟
+          </p>
+        </div>
+      </div>
+
+      <div class="text-center reveal" style="transition-delay:0.3s;">
+        <p class="font-bold" style="font-size:clamp(1.3rem,3vw,2rem);">
+          المشكلة مو في الأدوات...<br>
+          <span style="color:var(--gold);">المشكلة في طريقة التفكير!</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ═══ PHILOSOPHY ═══ -->
+  <section class="py-24 px-6 md:px-12 relative overflow-hidden">
+    <div class="orb" style="width:600px; height:600px; background:radial-gradient(circle,rgba(201,168,76,0.18) 0%,transparent 70%); top:50%; right:-180px; transform:translateY(-50%);"></div>
+
+    <div class="wrap">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+        <div>
+          <span class="label reveal mb-5">فلسفة الدورة</span>
+          <h2 class="reveal font-bold leading-[1.15] mb-8"
+              style="font-size:clamp(2rem,4vw,3.4rem); transition-delay:0.1s;">
+            الأدوات ما تخليك مبدع<br>
+            <span style="color:var(--gold);">أنت أصلاً مبدع</span>
+          </h2>
+
+          <blockquote class="reveal card p-6 mb-10"
+                      style="border-right: 2px solid var(--gold); border-radius:0 14px 14px 0; transition-delay:0.18s;">
+            <p style="font-size:1.05rem; color:var(--silver); font-weight:300; line-height:1.9;">
+              "الذكاء الاصطناعي ما جاء يحل محلك — جاء يزيل العوائق بين فكرتك والنتيجة"
+            </p>
+            <p class="mt-3" style="font-size:0.85rem; color:var(--grey); font-weight:300; line-height:1.8;">
+              هذي الدورة مو موسوعة أدوات — هي منظومة عمل مبنية خصيصاً للمصورين والمبدعين البصريين
+            </p>
+          </blockquote>
+
+          <div class="space-y-5">
+            <div class="reveal flex items-start gap-4" style="transition-delay:0.22s;">
+              <span style="font-size:1.5rem; margin-top:2px; flex-shrink:0;">🎯</span>
+              <div>
+                <p class="font-bold mb-1" style="font-size:0.95rem;">طريقة تفكير، مو مجرد أدوات</p>
+                <p style="font-size:0.85rem; color:var(--silver); font-weight:300; line-height:1.8;">تتعلم كيف تفكر في الذكاء الاصطناعي كجزء من عملية إبداعية</p>
+              </div>
+            </div>
+            <div class="reveal flex items-start gap-4" style="transition-delay:0.28s;">
+              <span style="font-size:1.5rem; margin-top:2px; flex-shrink:0;">⚡</span>
+              <div>
+                <p class="font-bold mb-1" style="font-size:0.95rem;">منظومة تشتغل مع بعض</p>
+                <p style="font-size:0.85rem; color:var(--silver); font-weight:300; line-height:1.8;">LLM + صور + فيديو + تحرير — كل أداة تكمل الثانية</p>
+              </div>
+            </div>
+            <div class="reveal flex items-start gap-4" style="transition-delay:0.34s;">
+              <span style="font-size:1.5rem; margin-top:2px; flex-shrink:0;">🏆</span>
+              <div>
+                <p class="font-bold mb-1" style="font-size:0.95rem;">مشاريع حقيقية، مو تمارين</p>
+                <p style="font-size:0.85rem; color:var(--silver); font-weight:300; line-height:1.8;">تنتهي بثلاث حملات إبداعية كاملة بنيناها مع بعض</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Profile image -->
+        <div class="img-wrap reveal" style="transition-delay:0.12s; border-radius:16px; overflow:hidden; height:520px;">
+          <img src="brand_assets/profile.jpg" alt="ماجد عنقاوي"
+               style="width:100%; height:100%; object-fit:cover; object-position:center top; filter:brightness(0.88) contrast(1.12);"
+               class="lb-trigger" onclick="openLightbox(this.src)">
+          <div class="img-overlay"></div>
+          <div class="absolute inset-0" style="background:rgba(201,168,76,0.04); mix-blend-mode:color; pointer-events:none;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ═══ CURRICULUM ═══ -->
+  <section class="py-24 px-6 md:px-12" style="background:linear-gradient(to bottom, var(--bg), var(--card-bg) 50%, var(--bg));">
+    <div class="wrap">
+      <div class="text-center mb-16">
+        <span class="label reveal mb-4">محتوى الدورة</span>
+        <h2 class="reveal font-bold" style="font-size:clamp(2rem,4vw,3.4rem); transition-delay:0.1s;">
+          ايش راح تتعلم<br><span style="color:var(--gold);">في الدورة</span>
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
+        <div class="card p-8 reveal" style="transition-delay:0.1s;">
+          <div style="font-size:2.5rem; margin-bottom:20px;">🧭</div>
+          <h3 class="font-bold mb-4" style="font-size:1.1rem;">خريطة الذكاء الاصطناعي</h3>
+          <p style="font-size:0.875rem; color:var(--silver); font-weight:300; line-height:1.9;">
+            تعرف وين أنت في هذا العالم، وش يستاهل تتعلمه، وكيف تبني منظومتك الخاصة بدون تضييع وقت.
+          </p>
+        </div>
+        <div class="card p-8 reveal" style="transition-delay:0.2s;">
+          <div style="font-size:2.5rem; margin-bottom:20px;">🛠️</div>
+          <h3 class="font-bold mb-4" style="font-size:1.1rem;">الأدوات الأساسية</h3>
+          <p style="font-size:0.875rem; color:var(--silver); font-weight:300; line-height:1.9;">
+            شريك التفكير، توليد الصور والفيديو، الريتوش وتحسين الجودة — كل أداة بالعمق الصح للمبدع البصري.
+          </p>
+        </div>
+        <div class="card p-8 reveal" style="transition-delay:0.3s;">
+          <div style="font-size:2.5rem; margin-bottom:20px;">🎬</div>
+          <h3 class="font-bold mb-4" style="font-size:1.1rem;">3 مشاريع من الصفر</h3>
+          <p style="font-size:0.875rem; color:var(--silver); font-weight:300; line-height:1.9;">
+            أزياء (صور)، قهوة (فيديو)، عناية بالبشرة (صور + فيديو) — 3 بريفات حقيقية، 3 مشاريع مكتملة.
+          </p>
+        </div>
+      </div>
+
+      <!-- Accordion curriculum -->
+      <div class="wrap-sm reveal" style="transition-delay:0.2s;">
+
+        <div class="faq-row">
+          <button class="acc-btn w-full py-5 flex items-center justify-between gap-4 text-right" onclick="toggleAcc(this)">
+            <span class="font-bold" style="font-size:1.05rem;">الوحدة 1 — مقدمة</span>
+            <span class="acc-icon" style="color:var(--gold); font-size:1.4rem; font-weight:300;">+</span>
+          </button>
+          <div class="acc-content">
+            <ul class="pb-5 space-y-2" style="font-size:0.875rem;color:var(--silver);font-weight:300;line-height:1.9;padding-right:8px;">
+              <li style="display:flex;align-items:center;gap:10px;"><span style="color:var(--gold);flex-shrink:0;">▸</span> ليش خايف من الـ AI؟</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="faq-row">
+          <button class="acc-btn w-full py-5 flex items-center justify-between gap-4 text-right" onclick="toggleAcc(this)">
+            <span class="font-bold" style="font-size:1.05rem;">الوحدة 2 — خريطة الذكاء الاصطناعي للمبدعين</span>
+            <span class="acc-icon" style="color:var(--gold); font-size:1.4rem; font-weight:300;">+</span>
+          </button>
+          <div class="acc-content">
+            <ul class="pb-5 space-y-2" style="font-size:0.875rem;color:var(--silver);font-weight:300;line-height:1.9;padding-right:8px;">
+              <li style="display:flex;align-items:center;gap:10px;"><span style="color:var(--gold);flex-shrink:0;">▸</span> العقلية والتوقعات</li>
+              <li style="display:flex;align-items:center;gap:10px;"><span style="color:var(--gold);flex-shrink:0;">▸</span> الفئة الأولى — شريك التفكير (LLM)</li>
+              <li style="display:flex;align-items:center;gap:10px;"><span style="color:var(--gold);flex-shrink:0;">▸</span> الفئة الثانية — الاستوديو (Video / Photo / Edit)</li>
+              <li style="display:flex;align-items:center;gap:10px;"><span style="color:var(--gold);flex-shrink:0;">▸</span> الفئة الثالثة — أنظمة تصميم سير العمل</li>
+              <li style="display:flex;align-items:center;gap:10px;"><span style="color:var(--gold);flex-shrink:0;">▸</span> تفصيل بناء منظومتك الخاصة</li>
+              <li style="display:flex;align-items:center;gap:10px;"><span style="color:var(--gold);flex-shrink:0;">▸</span> البرومبت — للـ LLM والصور والفيديو</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="faq-row">
+          <button class="acc-btn w-full py-5 flex items-center justify-between gap-4 text-right" onclick="toggleAcc(this)">
+            <span class="font-bold" style="font-size:1.05rem;">الوحدة 3 — شريك التفكير</span>
+            <span class="acc-icon" style="color:var(--gold); font-size:1.4rem; font-weight:300;">+</span>
+          </button>
+          <div class="acc-content">
+            <ul class="pb-5 space-y-2" style="font-size:0.875rem;color:var(--silver);font-weight:300;line-height:1.9;padding-right:8px;">
+              <li style="display:flex;align-items:center;gap:10px;"><span style="color:var(--gold);flex-shrink:0;">▸</span> Claude</li>
+              <li style="display:flex;align-items:center;gap:10px;"><span style="color:var(--gold);flex-shrink:0;">▸</span> Gemini (incl. Gems)</li>
+              <li style="display:flex;align-items:center;gap:10px;"><span style="color:var(--gold);flex-shrink:0;">▸</span> Firefly Boards</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="faq-row">
+          <button class="acc-btn w-full py-5 flex items-center justify-between gap-4 text-right" onclick="toggleAcc(this)">
+            <span class="font-bold" style="font-size:1.05rem;">الوحدة 4 — توليد الصور والفيديوهات</span>
+            <span class="acc-icon" style="color:var(--gold); font-size:1.4rem; font-weight:300;">+</span>
+          </button>
+          <div class="acc-content">
+            <ul class="pb-5 space-y-2" style="font-size:0.875rem;color:var(--silver);font-weight:300;line-height:1.9;padding-right:8px;">
+              <li style="display:flex;align-items:center;gap:10px;"><span style="color:var(--gold);flex-shrink:0;">▸</span> Midjourney</li>
+              <li style="display:flex;align-items:center;gap:10px;"><span style="color:var(--gold);flex-shrink:0;">▸</span> Higgsfield</li>
+              <li style="display:flex;align-items:center;gap:10px;"><span style="color:var(--gold);flex-shrink:0;">▸</span> Veo & Kling</li>
+              <li style="display:flex;align-items:center;gap:10px;"><span style="color:var(--gold);flex-shrink:0;">▸</span> Upscaling — Topaz, Magnific, Skin Realism</li>
+              <li style="display:flex;align-items:center;gap:10px;"><span style="color:var(--gold);flex-shrink:0;">▸</span> Image Retouching — Retouch4ME, Evoto</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="faq-row">
+          <button class="acc-btn w-full py-5 flex items-center justify-between gap-4 text-right" onclick="toggleAcc(this)">
+            <span class="font-bold" style="font-size:1.05rem;">الوحدة 5 — بناء أنظمة سير العمل</span>
+            <span class="acc-icon" style="color:var(--gold); font-size:1.4rem; font-weight:300;">+</span>
+          </button>
+          <div class="acc-content">
+            <ul class="pb-5 space-y-2" style="font-size:0.875rem;color:var(--silver);font-weight:300;line-height:1.9;padding-right:8px;">
+              <li style="display:flex;align-items:center;gap:10px;"><span style="color:var(--gold);flex-shrink:0;">▸</span> المنصات المختلفة</li>
+              <li style="display:flex;align-items:center;gap:10px;"><span style="color:var(--gold);flex-shrink:0;">▸</span> منصة موحدة (Figmaweave / Freepik Spaces)</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="faq-row" style="border-bottom:none;">
+          <button class="acc-btn w-full py-5 flex items-center justify-between gap-4 text-right" onclick="toggleAcc(this)">
+            <span class="font-bold" style="font-size:1.05rem;">الوحدة 6 — التطبيق العملي</span>
+            <span class="acc-icon" style="color:var(--gold); font-size:1.4rem; font-weight:300;">+</span>
+          </button>
+          <div class="acc-content">
+            <ul class="pb-5 space-y-2" style="font-size:0.875rem;color:var(--silver);font-weight:300;line-height:1.9;padding-right:8px;">
+              <li style="display:flex;align-items:center;gap:10px;"><span style="color:var(--gold);flex-shrink:0;">▸</span> مشروع LUMA — حملة أزياء (صور فقط)</li>
+              <li style="display:flex;align-items:center;gap:10px;"><span style="color:var(--gold);flex-shrink:0;">▸</span> مشروع MEEM — فيديو منتج قهوة (فيديو فقط)</li>
+              <li style="display:flex;align-items:center;gap:10px;"><span style="color:var(--gold);flex-shrink:0;">▸</span> مشروع SAFI — إطلاق براند عناية (صور + فيديو)</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="text-center mt-16 reveal" style="transition-delay:0.4s;">
+        <a href="#enroll" class="btn-gold">ابدأ التعلم الآن</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ═══ RESULTS ═══ -->
+  <section class="py-24 px-6 md:px-12 relative overflow-hidden">
+    <div class="orb" style="width:500px; height:500px; background:radial-gradient(circle,rgba(201,168,76,0.18) 0%,transparent 70%); top:50%; left:-160px; transform:translateY(-50%);"></div>
+
+    <div class="wrap">
+      <div class="text-center mb-16">
+        <span class="label reveal mb-4">ماذا ستحقق؟</span>
+        <h2 class="reveal font-bold" style="font-size:clamp(2rem,4vw,3.4rem); transition-delay:0.1s;">
+          النتائج اللي بتحققها<br><span style="color:var(--gold);">بعد الدورة</span>
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="card p-8 reveal" style="transition-delay:0.1s;">
+          <div class="flex items-center gap-3 mb-8">
+            <div style="width:32px;height:32px;border-radius:50%;background:rgba(201,168,76,0.12);border:1px solid rgba(201,168,76,0.3);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <span style="color:var(--gold);font-size:0.75rem;">✦</span>
+            </div>
+            <h3 class="font-bold" style="color:var(--gold);">على المستوى الإبداعي</h3>
+          </div>
+          <div>
+            <div class="result-row"><span style="font-size:1.2rem;min-width:28px;">✨</span><p style="font-size:0.875rem;color:var(--silver);font-weight:300;line-height:1.85;">منظومة عمل إبداعية واضحة ومبنية على أدوات تشتغل مع بعض</p></div>
+            <div class="result-row"><span style="font-size:1.2rem;min-width:28px;">🎯</span><p style="font-size:0.875rem;color:var(--silver);font-weight:300;line-height:1.85;">ثقة في استخدام الأدوات بدون خوف أو تردد</p></div>
+            <div class="result-row"><span style="font-size:1.2rem;min-width:28px;">⚡</span><p style="font-size:0.875rem;color:var(--silver);font-weight:300;line-height:1.85;">قدرة على تنفيذ مشاريع كاملة — من البريف للنتيجة النهائية</p></div>
+            <div class="result-row"><span style="font-size:1.2rem;min-width:28px;">🏆</span><p style="font-size:0.875rem;color:var(--silver);font-weight:300;line-height:1.85;">أسلوب إبداعي يمزج بين خبرتك ومفاهيم الذكاء الاصطناعي</p></div>
+          </div>
+        </div>
+
+        <div class="card p-8 reveal" style="transition-delay:0.2s;">
+          <div class="flex items-center gap-3 mb-8">
+            <div style="width:32px;height:32px;border-radius:50%;background:rgba(201,168,76,0.12);border:1px solid rgba(201,168,76,0.3);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <span style="color:var(--gold);font-size:0.75rem;">✦</span>
+            </div>
+            <h3 class="font-bold" style="color:var(--gold);">على المستوى التجاري</h3>
+          </div>
+          <div>
+            <div class="result-row"><span style="font-size:1.2rem;min-width:28px;">💰</span><p style="font-size:0.875rem;color:var(--silver);font-weight:300;line-height:1.85;">خفض تكاليف الإنتاج مع رفع جودة المخرجات</p></div>
+            <div class="result-row"><span style="font-size:1.2rem;min-width:28px;">🚀</span><p style="font-size:0.875rem;color:var(--silver);font-weight:300;line-height:1.85;">سرعة في التنفيذ — مشاريع في ساعات مو أيام</p></div>
+            <div class="result-row"><span style="font-size:1.2rem;min-width:28px;">👥</span><p style="font-size:0.875rem;color:var(--silver);font-weight:300;line-height:1.85;">عروض عملاء أقوى بتصورات بصرية قبل الإنتاج الحقيقي</p></div>
+            <div class="result-row"><span style="font-size:1.2rem;min-width:28px;">📈</span><p style="font-size:0.875rem;color:var(--silver);font-weight:300;line-height:1.85;">تتميز في السوق كمبدع يشتغل بأدوات المستقبل</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ═══ INSTRUCTOR ═══ -->
+  <section class="py-24 px-6 md:px-12">
+    <div class="wrap">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+
+        <div class="reveal order-2 lg:order-1" style="transition-delay:0.2s;">
+          <div class="img-wrap mx-auto" style="height:580px; max-width:460px; max-height:80vw;">
+            <img src="brand_assets/profile.jpg" alt="ماجد عنقاوي"
+                 style="mix-blend-mode:luminosity; filter:brightness(0.88) contrast(1.12) grayscale(0.15);"
+                 class="lb-trigger" onclick="openLightbox(this.src)">
+            <div class="img-overlay" style="background:linear-gradient(to top,rgba(8,8,8,0.85) 0%,transparent 45%);"></div>
+            <div class="absolute inset-0" style="background:rgba(201,168,76,0.04); mix-blend-mode:color; pointer-events:none;"></div>
+          </div>
+        </div>
+
+        <div class="order-1 lg:order-2">
+          <span class="label reveal mb-5">المدرب</span>
+          <h2 class="reveal font-bold leading-[1.15] mb-6"
+              style="font-size:clamp(2rem,4vw,3.4rem); transition-delay:0.1s;">
+            مين هو<br><span style="color:var(--gold);">ماجد عنقاوي؟</span>
+          </h2>
+
+          <p class="reveal" style="font-size:0.9rem;color:var(--silver);font-weight:300;line-height:1.95;margin-bottom:28px;transition-delay:0.18s;">
+            مخرج إبداعي ومصور تجاري متخصص في الأزياء والمجوهرات في جدة، المملكة العربية السعودية. بخبرة تجاوزت 16 عاماً، يجمع بين التصوير الإبداعي وأدوات الذكاء الاصطناعي لتقديم محتوى إبداعي على مستوى العلامات التجارية الفاخرة.
+          </p>
+
+          <div class="reveal grid grid-cols-2 gap-4 mb-8" style="transition-delay:0.28s;">
+            <div class="card p-5 text-center">
+              <p class="stat-n">16</p>
+              <p style="font-size:0.75rem;color:var(--grey);font-weight:300;margin-top:4px;">عاماً من الخبرة</p>
+            </div>
+            <div class="card p-5 text-center">
+              <p class="stat-n">17+</p>
+              <p style="font-size:0.75rem;color:var(--grey);font-weight:300;margin-top:4px;">غلاف مجلة عالمية</p>
+            </div>
+            <div class="card p-5 text-center">
+              <p class="stat-n">1M</p>
+              <p style="font-size:0.75rem;color:var(--grey);font-weight:300;margin-top:4px;">هدف الإلهام</p>
+            </div>
+            <div class="card p-5 text-center">
+              <p class="stat-n">500+</p>
+              <p style="font-size:0.75rem;color:var(--grey);font-weight:300;margin-top:4px;">طالب</p>
+            </div>
+          </div>
+
+          <p class="reveal" style="font-size:0.78rem;color:var(--grey);font-weight:300;line-height:2.1;transition-delay:0.36s;">
+            Harper's Bazaar · Vogue Arabia · Elle Arabia · Esquire · Haya · Sayidaty<br>
+            Bulgari · Boucheron · Rolex · Hublot · Chopard · Cartier · Dior · Gucci
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ═══ PRICING ═══ -->
+  <section id="enroll" class="py-24 px-6 md:px-12 relative overflow-hidden">
+    <div class="orb" style="width:900px;height:700px;background:radial-gradient(circle,rgba(201,168,76,0.14) 0%,transparent 65%);top:50%;left:50%;transform:translate(-50%,-50%);"></div>
+
+    <div class="wrap-sm text-center relative z-10">
+      <span class="label reveal mb-5">استثمر في نفسك</span>
+      <h2 class="reveal font-bold mb-4" style="font-size:clamp(2rem,4vw,3.4rem); transition-delay:0.1s;">
+        ابدأ رحلتك مع <span style="color:var(--gold);">الـ AI</span>
+      </h2>
+
+      <!-- Early bird counter -->
+      <div class="reveal counter-bar mb-10" style="transition-delay:0.15s;">
+        <div style="text-align:right;">
+          <p style="font-size:0.8rem;color:var(--gold);font-weight:400;">Early Bird</p>
+          <p style="font-size:0.75rem;color:var(--grey);font-weight:300;">أول 50 طالب فقط</p>
+        </div>
+        <div class="counter-fill">
+          <div class="counter-fill-inner"></div>
+        </div>
+        <div style="text-align:left; white-space:nowrap;">
+          <p style="font-size:0.8rem;color:var(--ivory);font-weight:400;"><span id="spots-left">40</span> مكان متبقي</p>
+          <p style="font-size:0.75rem;color:var(--grey);font-weight:300;">من 50</p>
+        </div>
+      </div>
+
+      <div class="card p-10 reveal text-right" style="transition-delay:0.2s;">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-8">
+          <div class="flex items-start gap-3" style="font-size:0.875rem;color:var(--silver);font-weight:300;"><span style="color:var(--gold);margin-top:2px;flex-shrink:0;">🎓</span><span>6 وحدات · 19 درس مسجل</span></div>
+          <div class="flex items-start gap-3" style="font-size:0.875rem;color:var(--silver);font-weight:300;"><span style="color:var(--gold);margin-top:2px;flex-shrink:0;">🛠️</span><span>10+ أداة ذكاء اصطناعي مشروحة</span></div>
+          <div class="flex items-start gap-3" style="font-size:0.875rem;color:var(--silver);font-weight:300;"><span style="color:var(--gold);margin-top:2px;flex-shrink:0;">🎬</span><span>3 مشاريع إبداعية كاملة</span></div>
+          <div class="flex items-start gap-3" style="font-size:0.875rem;color:var(--silver);font-weight:300;"><span style="color:var(--gold);margin-top:2px;flex-shrink:0;">🔄</span><span>وصول مدى الحياة</span></div>
+          <div class="flex items-start gap-3" style="font-size:0.875rem;color:var(--silver);font-weight:300;"><span style="color:var(--gold);margin-top:2px;flex-shrink:0;">📱</span><span>متوافق مع جميع الأجهزة</span></div>
+          <div class="flex items-start gap-3" style="font-size:0.875rem;color:var(--silver);font-weight:300;"><span style="color:var(--gold);margin-top:2px;flex-shrink:0;">🌐</span><span>باللغة العربية — لهجة سعودية</span></div>
+        </div>
+
+        <div class="divider my-8"></div>
+
+        <div class="text-center mb-8">
+          <p style="font-size:0.75rem;color:var(--grey);font-weight:300;margin-bottom:4px;">سعر Early Bird — أول 50 طالب</p>
+          <p class="font-bold" style="font-size:5rem;color:var(--gold);line-height:1;">499</p>
+          <p style="font-size:1.1rem;color:var(--silver);font-weight:300;">ريال سعودي</p>
+          <p style="font-size:0.8rem;color:var(--grey);font-weight:300;margin-top:8px;">السعر بعد Early Bird: 649 ريال</p>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-5 text-xs mb-10" style="color:var(--grey);font-weight:300;">
+          <span>✅ وصول مدى الحياة</span>
+          <span>✅ دفع آمن عبر Moyasar</span>
+          <span>✅ mada · Visa · Mastercard · Apple Pay</span>
+        </div>
+
+        <div class="text-center">
+          <a href="https://checkout.malearnsa.com" class="btn-gold" style="font-size:1.1rem; padding:18px 64px;">ابدأ الآن ←</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ═══ FAQ ═══ -->
+  <section class="py-24 px-6 md:px-12">
+    <div class="wrap-sm">
+      <div class="text-center mb-16">
+        <span class="label reveal mb-4">لديك سؤال؟</span>
+        <h2 class="reveal font-bold mb-4" style="font-size:clamp(2rem,4vw,3.4rem); transition-delay:0.1s;">
+          الأسئلة <span style="color:var(--gold);">المتكررة</span>
+        </h2>
+      </div>
+
+      <div class="reveal" style="transition-delay:0.2s;">
+        <div class="faq-row">
+          <button class="acc-btn w-full py-5 flex items-center justify-between gap-4 text-right" onclick="toggleAcc(this)">
+            <span class="font-bold">كيف أحصل على الدورة بعد الشراء؟</span>
+            <span class="acc-icon" style="color:var(--gold);font-size:1.4rem;font-weight:300;">+</span>
+          </button>
+          <div class="acc-content">
+            <p class="pb-5" style="font-size:0.875rem;color:var(--silver);font-weight:300;line-height:1.95;">بمجرد اكتمال عملية الدفع، يوصلك إيميل فيه رابط وصول خاص فيك. انقر الرابط وابدأ المشاهدة مباشرة — بدون كلمات مرور أو تسجيل حسابات.</p>
+          </div>
+        </div>
+
+        <div class="faq-row">
+          <button class="acc-btn w-full py-5 flex items-center justify-between gap-4 text-right" onclick="toggleAcc(this)">
+            <span class="font-bold">هل الدورة مناسبة لي إذا ما عندي خبرة مسبقة في الـ AI؟</span>
+            <span class="acc-icon" style="color:var(--gold);font-size:1.4rem;font-weight:300;">+</span>
+          </button>
+          <div class="acc-content">
+            <p class="pb-5" style="font-size:0.875rem;color:var(--silver);font-weight:300;line-height:1.95;">نعم، هذي الدورة مبنية خصيصاً للمصورين والمبدعين اللي يبون يبدأون من الصفر. ما تحتاج أي خلفية مسبقة في الذكاء الاصطناعي.</p>
+          </div>
+        </div>
+
+        <div class="faq-row">
+          <button class="acc-btn w-full py-5 flex items-center justify-between gap-4 text-right" onclick="toggleAcc(this)">
+            <span class="font-bold">وش طرق الدفع المتاحة؟</span>
+            <span class="acc-icon" style="color:var(--gold);font-size:1.4rem;font-weight:300;">+</span>
+          </button>
+          <div class="acc-content">
+            <p class="pb-5" style="font-size:0.875rem;color:var(--silver);font-weight:300;line-height:1.95;">نقبل mada، Visa، Mastercard، وApple Pay — كلها عبر بوابة Moyasar الآمنة.</p>
+          </div>
+        </div>
+
+        <div class="faq-row">
+          <button class="acc-btn w-full py-5 flex items-center justify-between gap-4 text-right" onclick="toggleAcc(this)">
+            <span class="font-bold">هل تحتاج اشتراكات إضافية في الأدوات المذكورة؟</span>
+            <span class="acc-icon" style="color:var(--gold);font-size:1.4rem;font-weight:300;">+</span>
+          </button>
+          <div class="acc-content">
+            <p class="pb-5" style="font-size:0.875rem;color:var(--silver);font-weight:300;line-height:1.95;">جزء من الدورة هو مساعدتك تحدد وش تشترك فيه وما تشترك فيه. كثير من الأدوات عندها نسخة مجانية تكفي للبداية. في الدورة نغطي بالضبط وش تحتاج وكم يكلف.</p>
+          </div>
+        </div>
+
+        <div class="faq-row">
+          <button class="acc-btn w-full py-5 flex items-center justify-between gap-4 text-right" onclick="toggleAcc(this)">
+            <span class="font-bold">هل الدورة تتحدث عن الـ AI بشكل عام أو خاص للمصورين؟</span>
+            <span class="acc-icon" style="color:var(--gold);font-size:1.4rem;font-weight:300;">+</span>
+          </button>
+          <div class="acc-content">
+            <p class="pb-5" style="font-size:0.875rem;color:var(--silver);font-weight:300;line-height:1.95;">خاص بالكامل للمصورين والمبدعين البصريين. كل مثال، كل أداة، وكل مشروع في الدورة مبني على الاحتياجات الحقيقية للمصور — مو على المبرمج أو رجل الأعمال.</p>
+          </div>
+        </div>
+
+        <div class="faq-row" style="border-bottom:none;">
+          <button class="acc-btn w-full py-5 flex items-center justify-between gap-4 text-right" onclick="toggleAcc(this)">
+            <span class="font-bold">هل سيتم تحديث الدورة عند صدور أدوات جديدة؟</span>
+            <span class="acc-icon" style="color:var(--gold);font-size:1.4rem;font-weight:300;">+</span>
+          </button>
+          <div class="acc-content">
+            <p class="pb-5" style="font-size:0.875rem;color:var(--silver);font-weight:300;line-height:1.95;">هذي الدورة لحظة في الزمن — تعلمك كيف تفكر، مو بس وش تضغط. طريقة التفكير ما تتغير حتى لو تغيرت الأدوات. الأدوات في الدورة هي أمثلة، مو القصة الكاملة.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ═══ FOOTER CTA ═══ -->
+  <section class="py-24 px-6 md:px-12 text-center relative overflow-hidden">
+    <div class="orb" style="width:700px;height:400px;background:radial-gradient(circle,rgba(201,168,76,0.15) 0%,transparent 70%);bottom:-80px;left:50%;transform:translateX(-50%);"></div>
+    <div class="wrap-sm relative z-10">
+      <h2 class="reveal font-bold mb-5" style="font-size:clamp(2rem,5vw,3.8rem);">
+        ابدأ الآن <span style="color:var(--gold);">←</span>
+      </h2>
+      <p class="reveal mb-10" style="font-size:0.95rem;color:var(--silver);font-weight:300;line-height:1.95;transition-delay:0.1s;">
+        الأدوات موجودة. المحتوى جاهز. أنت جاهز؟
+      </p>
+      <a href="https://checkout.malearnsa.com" class="reveal btn-gold" style="font-size:1.1rem;padding:18px 64px;transition-delay:0.2s;">ابدأ رحلتك الآن ←</a>
+    </div>
+  </section>
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer class="py-10 px-6 md:px-12" style="border-top:1px solid rgba(255,255,255,0.05);">
+    <div class="wrap flex items-center justify-between">
+      <p style="font-size:0.78rem;color:var(--grey);font-weight:300;">© MA Learn 2026 — جميع الحقوق محفوظة</p>
+      <a href="https://instagram.com/majidangawi" target="_blank"
+         style="font-size:0.78rem;color:var(--grey);font-weight:300;"
+         class="hover:text-[var(--gold)] transition-colors">@majidangawi</a>
+    </div>
+  </footer>
+
+  <!-- Lightbox -->
+  <div id="lightbox" onclick="closeLightbox()">
+    <span id="lightbox-close" onclick="closeLightbox()">×</span>
+    <img id="lightbox-img" src="" alt="">
+  </div>
+
+  <script>
+    function openLightbox(src) {
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('active');
+      document.getElementById('lightbox-img').src = '';
+      document.body.style.overflow = '';
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+    function toggleAcc(btn) {
+      const content = btn.nextElementSibling;
+      const icon = btn.querySelector('.acc-icon');
+      const wasOpen = content.classList.contains('open');
+      document.querySelectorAll('.acc-content').forEach(c => c.classList.remove('open'));
+      document.querySelectorAll('.acc-icon').forEach(i => i.classList.remove('open'));
+      if (!wasOpen) { content.classList.add('open'); icon.classList.add('open'); }
+    }
+
+    const ro = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+    document.querySelectorAll('.reveal').forEach(el => ro.observe(el));
+
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 50);
+    }, { passive: true });
+
+    // Particles
+    const pc = document.getElementById('particles');
+    function mkParticle() {
+      const el = document.createElement('div');
+      el.className = 'particle';
+      const size = Math.random() * 3 + 1;
+      el.style.cssText = `width:${size}px;height:${size}px;background:rgba(201,168,76,${Math.random()*0.5+0.2});left:${Math.random()*100}%;bottom:-10px;animation-duration:${Math.random()*8+6}s;animation-delay:${Math.random()*4}s;`;
+      pc.appendChild(el);
+      setTimeout(() => el.remove(), 14000);
+    }
+    setInterval(mkParticle, 600);
+  </script>
+
+</body>
+</html>
